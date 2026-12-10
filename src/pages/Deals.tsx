@@ -10,9 +10,11 @@ import { Avatar, EmptyState, ErrorState, Icon, PageHeader, Pill, SkelRows } from
 import { EntityForm } from '../components/EntityForm'
 import { EntityDetail } from '../components/EntityDetail'
 import { useFeedback } from '../components/feedback'
+import { ImportModal } from '../components/ImportModal'
 
 export default function Deals() {
   const { can } = useAuth(), { toast } = useFeedback(), qc = useQueryClient()
+  const [importing, setImporting] = useState(false)
   const team = useLookup('team'), companies = useLookup('companies')
   const [form, setForm] = useState(false), [open, setOpen] = useState<Rec | null>(null), [over, setOver] = useState('')
   const q = useQuery({ queryKey: ['all', 'deals'], queryFn: () => repo.all('deals') })
@@ -35,6 +37,7 @@ export default function Deals() {
   return (
     <>
       <PageHeader title="Deals pipeline" sub={`Drag cards between stages · ${deals.length} deals · ${moneyS(openAmt)} open`}>
+        {can('rep') && <button className="btn" onClick={() => setImporting(true)}>Import CSV</button>}
         {can('rep') && <button className="btn primary" onClick={() => setForm(true)}><Icon n="plus" /> Add deal</button>}
       </PageHeader>
       {!deals.length ? <div className="card"><EmptyState icon="deal" title="No deals yet" msg="Create a deal to start building your pipeline." action={can('rep') && <button className="btn primary" onClick={() => setForm(true)}><Icon n="plus" /> Add deal</button>} /></div> : (
@@ -53,6 +56,7 @@ export default function Deals() {
               {!ds.length && <div className="muted small" style={{ padding: 14, textAlign: 'center' }}>Drop deals here</div>}
             </div>)
         })}</div>)}
+      {importing && <ImportModal entity="deals" onClose={() => setImporting(false)} />}
       {form && <EntityForm entity="deals" onClose={() => setForm(false)} />}
       {open && <EntityDetail entity="deals" rec={open} onClose={() => setOpen(null)} />}
     </>

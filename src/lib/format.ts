@@ -22,6 +22,8 @@ export function lastMonths(n = 6) {
     return { key: monthKey(d), label: d.toLocaleString('en', { month: 'short' }) }
   })
 }
+/** Sorted unique non-empty values, for filter dropdowns. */
+export const distinct = (values: unknown[]) => [...new Set(values.map(v => String(v ?? '')).filter(Boolean))].sort((a, b) => a.localeCompare(b))
 export function downloadCSV(name: string, rows: Record<string, unknown>[]) {
   if (!rows.length) return false
   const keys = Object.keys(rows[0])

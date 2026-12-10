@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { repo } from '../data'
 import { ENTITIES, type Filter } from '../lib/entities'
 import { useDebounced, useLookup } from '../lib/hooks'
-import { downloadCSV } from '../lib/format'
+import { distinct, downloadCSV } from '../lib/format'
 import type { EntityName, Rec } from '../lib/types'
 import { useAuth } from '../auth/AuthProvider'
 import { COLUMNS } from './columns'
@@ -12,10 +12,13 @@ import { EmptyState, ErrorState, Icon, PageHeader, SkelRows } from './ui'
 import { useFeedback } from './feedback'
 import { EntityForm } from './EntityForm'
 import { EntityDetail } from './EntityDetail'
+import { ImportModal } from './ImportModal'
 
-function FilterSelect({ f, value, onChange }: { f: Filter; value: string; onChange: (v: string) => void }) {
+function FilterSelect({ entity, f, value, onChange }: { entity: EntityName; f: Filter; value: string; onChange: (v: string) => void }) {
   const lk = useLookup(f.lookup ?? 'team')
-  const opts = f.lookup ? lk.options.map(o => ({ v: o.id, l: o.label })) : (f.options ?? []).map(o => ({ v: o, l: o }))
+  const data = useQuery({ queryKey: ['all', entity], queryFn: () => repo.all(entity), enabled: !!f.fromData })
+  const names = f.fromData ? distinct((data.data ?? []).map(r => r[f.key])) : f.options ?? []
+  const opts = f.lookup ? lk.options.map(o => ({ v: o.id, l: o.label })) : names.map(o => ({ v: o, l: o }))
   return <select className="input" aria-label={f.label} value={value} onChange={e => onChange(e.target.value)}><option value="">{f.label}</option>{opts.map(o => <option key={o.v} value={o.v}>{o.l}</option>)}</select>
 }
 
@@ -29,6 +32,7 @@ export function EntityPage({ name, embedded }: { name: EntityName; embedded?: bo
   const [sort, setSort] = useState(cfg.defaultSort)
   const [page, setPage] = useState(1), [size, setSize] = useState(8)
   const [form, setForm] = useState<Partial<Rec> | null>(null), [open, setOpen] = useState<Rec | null>(null)
+  const [importing, setImporting] = useState(false)
   const team = useLookup('team'), companies = useLookup('companies')
   const L = { team: team.label, companies: companies.label }
   useEffect(() => { setPage(1) }, [dq, filters, size])
@@ -55,13 +59,14 @@ export function EntityPage({ name, embedded }: { name: EntityName; embedded?: bo
     <>
       {!embedded && <PageHeader title={cfg.plural} sub={cfg.sub}>
         <button className="btn hide-m" onClick={() => void exportCsv()}><Icon n="download" /> Export</button>
+        {can('rep') && <button className="btn" onClick={() => setImporting(true)}>Import CSV</button>}
         {can('rep') && <button className="btn primary" onClick={() => setForm({})}><Icon n="plus" /> {name === 'leads' ? 'Capture lead' : `Add ${cfg.label.toLowerCase()}`}</button>}
       </PageHeader>}
-      {embedded && can('rep') && <div className="row between" style={{ marginBottom: 12 }}><span /><button className="btn primary" onClick={() => setForm({})}><Icon n="plus" /> Add {cfg.label.toLowerCase()}</button></div>}
+      {embedded && can('rep') && <div className="row between" style={{ marginBottom: 12 }}><button className="btn" onClick={() => setImporting(true)}>Import CSV</button><button className="btn primary" onClick={() => setForm({})}><Icon n="plus" /> Add {cfg.label.toLowerCase()}</button></div>}
       <div className="card">
         <div className="toolbar">
           <div className="search"><Icon n="search" /><input className="input" placeholder={`Search ${cfg.plural.toLowerCase()}…`} aria-label="Search" value={q} onChange={e => setQ(e.target.value)} /></div>
-          {cfg.filters.map(f => <FilterSelect key={f.key} f={f} value={filters[f.key] ?? ''} onChange={v => setFilters(s => ({ ...s, [f.key]: v }))} />)}
+          {cfg.filters.map(f => <FilterSelect key={f.key} entity={name} f={f} value={filters[f.key] ?? ''} onChange={v => setFilters(s => ({ ...s, [f.key]: v }))} />)}
         </div>
         {query.isLoading ? <SkelRows />
           : query.error ? <ErrorState error={query.error} onRetry={() => query.refetch()} />
@@ -80,6 +85,7 @@ export function EntityPage({ name, embedded }: { name: EntityName; embedded?: bo
                 <button className="btn sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)} aria-label="Previous page"><Icon n="chevL" /></button><span className="small">{page} / {pages}</span>
                 <button className="btn sm" disabled={page >= pages} onClick={() => setPage(p => p + 1)} aria-label="Next page"><Icon n="chevR" /></button></div></div></>}
       </div>
+      {importing && <ImportModal entity={name} onClose={() => setImporting(false)} />}
       {form && <EntityForm entity={name as EntityName} initial={form} title={name === 'leads' && !form.id ? 'Capture lead' : undefined} onClose={() => setForm(null)} />}
       {open && <EntityDetail entity={name} rec={open} onClose={() => setOpen(null)} />}
     </>

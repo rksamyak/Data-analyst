@@ -10,7 +10,7 @@ export interface Field {
   req?: boolean; full?: boolean; enum?: boolean; hidden?: boolean; readOnly?: boolean
   notNull?: boolean; def?: string | number; max?: number
 }
-export interface Filter { key: string; label: string; options?: string[]; lookup?: LookupName }
+export interface Filter { key: string; label: string; options?: string[]; lookup?: LookupName; fromData?: boolean }
 export interface EntityConfig {
   name: EntityName; table: string; singular: string; label: string; plural: string; sub: string
   titleKey: string; fields: Field[]; filters: Filter[]; search: string[]
@@ -20,7 +20,8 @@ export interface EntityConfig {
 export const LEAD_STATUS = ['New', 'Contacted', 'Qualified', 'Proposal', 'Won', 'Lost']
 export const LEAD_SOURCES = ['Website', 'Referral', 'LinkedIn', 'Cold Call', 'Event', 'Ads']
 export const STAGES = ['Prospecting', 'Qualification', 'Proposal', 'Negotiation', 'Won', 'Lost']
-export const INDUSTRIES = ['Technology', 'Healthcare', 'Finance', 'Retail', 'Education', 'Logistics', 'Media', 'Construction', 'Food', 'Travel', 'Manufacturing']
+export const INDUSTRIES = ['Technology', 'Healthcare', 'Finance', 'Retail', 'Education', 'Logistics', 'Media', 'Construction', 'Food', 'Travel', 'Manufacturing',
+  'Restaurant & food', 'Health & medical', 'Gym & sports', 'Grocery & supermarket', 'Services & office', 'Other shop / retail', 'Beauty & spa', 'PG, hotel & stay', 'Other', 'Manufacturing & trade', 'Repair & auto']
 export const TASK_TYPES = ['Call', 'Email', 'Meeting', 'Follow-up', 'Demo']
 export const ROLES_UI = ['Viewer', 'Rep', 'Manager', 'Admin', 'Owner']
 
@@ -69,7 +70,7 @@ export const ENTITIES: Record<EntityName, EntityConfig> = {
       { key: 'revenue', db: 'annual_revenue', label: 'Annual revenue (₹)', type: 'number' },
       owner,
     ],
-    filters: [{ key: 'industry', label: 'All industries', options: INDUSTRIES }],
+    filters: [{ key: 'industry', label: 'All industries', fromData: true }, { key: 'city', label: 'All areas', fromData: true }],
   },
   deals: {
     name: 'deals', table: 'deals', singular: 'deal', label: 'Deal', plural: 'Deals', sub: 'Your sales pipeline',

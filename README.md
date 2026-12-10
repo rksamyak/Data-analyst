@@ -15,7 +15,17 @@ npm run build        # typecheck + production build
 3. `cp .env.example .env` and fill `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (anon/publishable key **only**; never the service-role key).
 4. Optional: enable the `pg_cron` extension; migration 5 then schedules daily due-task reminders automatically.
 5. `npm run dev`, sign up: the first user creates an organization and becomes its **owner**. Invite others from Team → Invite
-   (single-use link `/login?invite=<token>`).
+   (single-use link `/login?invite=<token>`). Only listed addresses can be invited.
+
+## Who can sign in
+Only the addresses in `private.allowed_emails` (migration 6) can sign up or read data. To change them, run in the Supabase SQL Editor:
+`insert into private.allowed_emails values ('person@example.com', 'rep');` or `delete from private.allowed_emails where email = '...';`
+
+## Calls
+The **Calls** page (migration 7) records up to three attempts per contact: connected or not, the answer, a message and the next follow-up time.
+
+## Import and invites
+Leads, Contacts, Companies, Deals and Tasks have **Import CSV** (500 rows per file). Invites give you a ready message to send from your own email app.
 
 ## Workflow (matches the product diagram)
 Login → Dashboard → **Leads**: Capture → Assign → Track status → Follow-up (task, linked to the lead) → **Convert to customer**

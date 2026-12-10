@@ -1,16 +1,20 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './auth/AuthProvider'
 import Layout from './components/Layout'
-import { EntityPage } from './components/EntityPage'
-import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
-import Deals from './pages/Deals'
-import Tasks from './pages/Tasks'
-import Team from './pages/Team'
-import Revenue from './pages/Revenue'
-import Reports from './pages/Reports'
-import Notifications from './pages/Notifications'
-import Settings from './pages/Settings'
+
+// Each page is downloaded the first time it is opened.
+const Login = lazy(() => import('./pages/Login'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Calls = lazy(() => import('./pages/Calls'))
+const Deals = lazy(() => import('./pages/Deals'))
+const Tasks = lazy(() => import('./pages/Tasks'))
+const Team = lazy(() => import('./pages/Team'))
+const Revenue = lazy(() => import('./pages/Revenue'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Notifications = lazy(() => import('./pages/Notifications'))
+const Settings = lazy(() => import('./pages/Settings'))
+const EntityPage = lazy(() => import('./components/EntityPage').then(m => ({ default: m.EntityPage })))
 
 function Protected() {
   const { me, loading } = useAuth(), loc = useLocation()
@@ -21,6 +25,7 @@ function Protected() {
 
 export default function App() {
   return (
+    <Suspense fallback={<div style={{ padding: 40 }} aria-busy="true"><div className="skel" style={{ width: 200, height: 24 }} /></div>}>
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route element={<Protected />}>
@@ -29,6 +34,7 @@ export default function App() {
           <Route path="leads" element={<EntityPage name="leads" key="leads" />} />
           <Route path="contacts" element={<EntityPage name="contacts" key="contacts" />} />
           <Route path="companies" element={<EntityPage name="companies" key="companies" />} />
+          <Route path="calls" element={<Calls />} />
           <Route path="deals" element={<Deals />} />
           <Route path="revenue" element={<Revenue />} />
           <Route path="tasks" element={<Tasks />} />
@@ -40,5 +46,6 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    </Suspense>
   )
 }

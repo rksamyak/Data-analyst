@@ -1,6 +1,6 @@
 import { ENTITIES, STAGES, LEAD_STATUS } from '../lib/entities'
 import { addDays, lastMonths, today } from '../lib/format'
-import type { Activity, Attachment, EntityName, Invitation, Me, Notif, Page, Rec, Repo, Role, Stats } from '../lib/types'
+import type { Activity, CallLog, Attachment, EntityName, Invitation, Me, Notif, Page, Rec, Repo, Role, Stats } from '../lib/types'
 
 /* Local demo backend: same Repo contract as Supabase, data kept in localStorage. */
 const KEY = 'mtz_demo_v2'
@@ -12,7 +12,7 @@ interface DB {
   session: boolean; org: { id: string; name: string }; me: Me
   leads: Rec[]; contacts: Rec[]; companies: Rec[]; deals: Rec[]; tasks: Rec[]; team: Rec[]
   notifs: Notif[]; acts: (Activity & { entity: string; entityId: string })[]
-  invites: Invitation[]; files: (Attachment & { entity: string; entityId: string; data: string })[]
+  calls?: CallLog[]; invites: Invitation[]; files: (Attachment & { entity: string; entityId: string; data: string })[]
 }
 
 function seed(): DB {
@@ -159,6 +159,15 @@ export const mockRepo: Repo = {
       leadsByStatus: cnt(db.leads, 'status'), pipelineByStage: pipe,
       monthlyRevenue: lastMonths(6).map(m => ({ month: m.key, revenue: sum(won.filter(d => String(d.closedAt || d.closeDate).slice(0, 7) === m.key)) })),
     }
+  },
+  calls: {
+    async list() { await gate(); return structuredClone(db.calls ?? []) },
+    async save(c) {
+      await gate(); if (!canWrite()) deny()
+      const old = (db.calls ?? []).find(x => x.contactId === c.contactId && x.attempt === c.attempt)
+      db.calls = [{ ...c, id: old?.id ?? uid(), at: new Date().toISOString() }, ...(db.calls ?? []).filter(x => x !== old)]; save()
+    },
+    async remove(id) { await gate(); db.calls = (db.calls ?? []).filter(c => c.id !== id); save() },
   },
   notifications: {
     async list() { await gate(); return structuredClone(db.notifs) },

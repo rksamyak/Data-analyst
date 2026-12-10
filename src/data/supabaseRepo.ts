@@ -115,6 +115,21 @@ export const supabaseRepo: Repo = {
     }
   },
 
+  calls: {
+    async list() {
+      const rows = await ok(sb.from('call_logs').select('*').order('updated_at', { ascending: false }).limit(3000))
+      return (rows as Record<string, any>[]).map(c => ({ id: c.id, contactId: c.contact_id, attempt: c.attempt, connected: c.connected, outcome: c.outcome, message: c.message ?? '', followUpAt: c.follow_up_at ?? '', at: c.updated_at }))
+    },
+    async save(c) {
+      await ok(sb.from('call_logs').upsert({ contact_id: c.contactId, attempt: c.attempt, connected: c.connected, outcome: c.outcome, message: c.message || null, follow_up_at: c.followUpAt || null }, { onConflict: 'contact_id,attempt' }).select())
+    },
+    async remove(id) {
+      const { error, count } = await sb.from('call_logs').delete({ count: 'exact' }).eq('id', id)
+      if (error) throw friendly(error)
+      if (!count) throw new Error('Nothing was deleted. You may not have permission.')
+    },
+  },
+
   notifications: {
     async list() {
       const rows = await ok(sb.from('notifications').select('*').order('created_at', { ascending: false }).limit(50))

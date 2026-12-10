@@ -10,6 +10,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { EmptyState, ErrorState, Icon, Modal, Pill, SkelRows } from './ui'
 import { useFeedback } from './feedback'
 import { EntityForm } from './EntityForm'
+import { CallHistory } from './CallHistory'
 
 function FieldValue({ f, rec }: { f: Field; rec: Rec }) {
   const lk = useLookup(f.lookup ?? 'team')
@@ -146,6 +147,7 @@ export function EntityDetail({ entity, rec: initial, onClose }: { entity: Entity
         {tab === 'overview' && <>
           {entity === 'leads' && <LeadWorkflow rec={rec} setRec={setRec} />}
           <h3 style={{ margin: '18px 0 10px' }}>Details</h3><div className="detail"><dl>{cfg.fields.filter(f => !f.hidden).map(f => <div key={f.key} style={{ display: 'contents' }}><dt>{f.label}</dt><dd><FieldValue f={f} rec={rec} /></dd></div>)}<dt>Created</dt><dd>{fmtD(rec.created)}</dd></dl></div>
+          {entity === 'contacts' && <CallHistory contact={rec} />}
         </>}
         {tab === 'activity' && <ActivityTab entity={entity} id={rec.id} />}
         {tab === 'files' && <FilesTab entity={entity} id={rec.id} />}

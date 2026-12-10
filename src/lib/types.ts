@@ -27,7 +27,12 @@ export interface Stats {
 export interface SignUpInput { email: string; password: string; fullName: string; orgName?: string; inviteToken?: string }
 export interface ConvertResult { contactId: string; companyId: string | null; dealId: string | null; already: boolean }
 
+export interface CallInput { contactId: string; attempt: number; connected: boolean; outcome: string; message: string; followUpAt: string }
+export interface CallLog extends CallInput { id: string; at: string }
+
 export interface Repo {
+  /** save() creates the attempt, or replaces it if it was already logged. */
+  calls: { list(): Promise<CallLog[]>; save(c: CallInput): Promise<void>; remove(id: string): Promise<void> }
   mode: 'supabase' | 'demo'
   auth: {
     getMe(): Promise<Me | null>

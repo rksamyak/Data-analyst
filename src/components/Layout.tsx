@@ -8,11 +8,11 @@ import { ago } from '../lib/format'
 import { Avatar, Icon } from './ui'
 
 const NAV: [string, string, string][] = [
-  ['/', 'Dashboard', 'home'], ['/leads', 'Leads', 'target'], ['/contacts', 'Contacts', 'users'], ['/companies', 'Companies', 'building'],
+  ['/', 'Dashboard', 'home'], ['/leads', 'Leads', 'target'], ['/contacts', 'Contacts', 'users'], ['/calls', 'Calls', 'phone'], ['/companies', 'Companies', 'building'],
   ['/deals', 'Deals', 'deal'], ['/revenue', 'Revenue', 'chart'], ['/tasks', 'Tasks', 'check'], ['/team', 'Team', 'team'],
   ['/reports', 'Reports', 'chart'], ['/notifications', 'Notifications', 'bell'], ['/settings', 'Settings', 'cog'],
 ]
-const MOBILE: [string, string, string][] = [['/', 'Home', 'home'], ['/leads', 'Leads', 'target'], ['/deals', 'Deals', 'deal'], ['/tasks', 'Tasks', 'check'], ['/settings', 'More', 'more']]
+const MOBILE: [string, string, string][] = [['/', 'Home', 'home'], ['/leads', 'Leads', 'target'], ['/calls', 'Calls', 'phone'], ['/deals', 'Deals', 'deal'], ['/tasks', 'Tasks', 'check'], ['/settings', 'More', 'more']]
 
 export function useNotifs() {
   return useQuery({ queryKey: ['notifications'], queryFn: () => repo.notifications.list(), refetchInterval: 60_000 })
